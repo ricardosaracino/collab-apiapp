@@ -1,75 +1,45 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo_text.svg" width="320" alt="Nest Logo" /></a>
-</p>
+# Collab API
 
-[travis-image]: https://api.travis-ci.org/nestjs/nest.svg?branch=master
-[travis-url]: https://travis-ci.org/nestjs/nest
-[linux-image]: https://img.shields.io/travis/nestjs/nest/master.svg?label=linux
-[linux-url]: https://travis-ci.org/nestjs/nest
-  
-  <p align="center">A progressive <a href="http://nodejs.org" target="blank">Node.js</a> framework for building efficient and scalable server-side applications, heavily inspired by <a href="https://angular.io" target="blank">Angular</a>.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore"><img src="https://img.shields.io/npm/dm/@nestjs/core.svg" alt="NPM Downloads" /></a>
-<a href="https://travis-ci.org/nestjs/nest"><img src="https://api.travis-ci.org/nestjs/nest.svg?branch=master" alt="Travis" /></a>
-<a href="https://travis-ci.org/nestjs/nest"><img src="https://img.shields.io/travis/nestjs/nest/master.svg?label=linux" alt="Linux" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#5" alt="Coverage" /></a>
-<a href="https://gitter.im/nestjs/nestjs?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=body_badge"><img src="https://badges.gitter.im/nestjs/nestjs.svg" alt="Gitter" /></a>
-<a href="https://opencollective.com/nest#backer"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec"><img src="https://img.shields.io/badge/Donate-PayPal-dc3d53.svg"/></a>
-  <a href="https://twitter.com/nestframework"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+A NestJS and MongoDB API where users sign in with Azure AD to start discussions, post threaded replies, and vote on comments.
 
-## Description
+## Run locally
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+You need Node.js with npm and a running MongoDB instance. The configuration files below are tracked by Git. Keep your credentials out of commits.
 
-## Installation
+1. Set the MongoDB URI and replace the signing-key placeholder with a randomly generated key in [constants.ts](constants.ts).
 
-```bash
-$ npm install
-```
+   ```ts
+   export const DATABASE_CONNECTION = 'mongodb://127.0.0.1:27017/collab';
+   export const JWT_SECRET_KEY = '<your-random-signing-key>';
+   ```
 
-## Running the app
+2. For Azure AD sign-in, register `http://localhost:3000/auth/callback` as a web redirect URI. Set `tenant`, `clientID`, and `clientSecret` to your app registration's values in the [Azure AD strategy](src/auth/azure.strategy.ts).
 
-```bash
-# development
-$ npm run start
+3. From the repository root, install the dependencies and start the API.
 
-# watch mode
-$ npm run start:dev
+   ```sh
+   npm ci
+   npm start
+   ```
 
-# production mode
-$ npm run start:prod
-```
+Check that `GET /` returns `Collab` at the [API root](http://localhost:3000/).
 
-## Test
+## Using the API
 
-```bash
-# unit tests
-$ npm run test
+Open `http://localhost:3000/auth/login` in a browser to sign in. The callback redirects to the frontend at `http://localhost:4200` with an API access token and a refresh token.
 
-# e2e tests
-$ npm run test:e2e
+Send `Authorization: Bearer <access-token>` with requests to `/topics`, including its comment and voting routes. Explore the endpoints and request bodies in [Swagger UI](http://localhost:3000/api).
 
-# test coverage
-$ npm run test:cov
-```
+## Tests
 
-## Support
+| Command | Purpose |
+| --- | --- |
+| `npm test` | Run unit tests. |
+| `npm run test:e2e` | Run end-to-end tests using the configured MongoDB instance. |
+| `npm run test:cov` | Run unit tests with coverage. |
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+The unit and end-to-end tests for the root endpoint still expect `Hello World!`. The handler returns `Collab`, so those assertions fail.
 
 ## License
 
-  Nest is [MIT licensed](LICENSE).
+[MIT License](LICENSE)
